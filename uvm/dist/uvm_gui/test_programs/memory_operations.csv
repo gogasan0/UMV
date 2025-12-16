@@ -1,0 +1,9 @@
+# Различные операции с памятью
+LOAD, 42
+WRITE, 100
+READ, 100
+WRITE, 101
+LOAD, 255
+WRITE, 102
+READ, 101
+WRITE, 103

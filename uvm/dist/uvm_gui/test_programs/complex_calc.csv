@@ -1,0 +1,10 @@
+# Комплексные вычисления
+# Псевдокод: result = sgn(data[0]) + sgn(data[1]) * 2
+LOAD, 5000
+SGN, 0
+WRITE, 6000
+LOAD, 5001
+SGN, 0
+LOAD, 2
+READ, 6000
+WRITE, 6001

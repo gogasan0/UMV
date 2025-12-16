@@ -1,0 +1,6 @@
+# Логика на основе sgn()
+# if (sgn(data[0]) > 0) then write 1 else write 0
+LOAD, 3000
+SGN, 0
+WRITE, 4000
+READ, 4000

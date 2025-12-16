@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>УВМ - Веб версия</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .panel {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .panel h3 {
+            color: #2c3e50;
+            margin-top: 0;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 300px;
+            font-family: 'Courier New', monospace;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        button.run {
+            background-color: #27ae60;
+        }
+
+        button.run:hover {
+            background-color: #229954;
+        }
+
+        button.reset {
+            background-color: #e74c3c;
+        }
+
+        button.reset:hover {
+            background-color: #c0392b;
+        }
+
+        .memory-display {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            background-color: #f8f9fa;
+        }
+
+        .memory-row {
+            display: grid;
+            grid-template-columns: 100px 100px 150px;
+            gap: 10px;
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+            font-family: 'Courier New', monospace;
+        }
+
+        .memory-header {
+            font-weight: bold;
+            background-color: #e8e8e8;
+        }
+
+        .status {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .register {
+            display: inline-block;
+            background-color: #e8f4fc;
+            padding: 5px 10px;
+            margin: 5px;
+            border-radius: 4px;
+            border: 1px solid #3498db;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Учебная Виртуальная Машина (УВМ)</h1>
+            <p>Веб-версия интерпретатора ассемблера УВМ</p>
+        </div>
+
+        <div class="main-content">
+            <div class="panel">
+                <h3>Редактор программы</h3>
+                <textarea id="sourceCode" placeholder="Введите программу на языке ассемблера УВМ...">
+# Пример программы УВМ
+# Вычисление sgn() для трех элементов
+
+LOAD, 1000
+SGN, 0
+WRITE, 1000
+
+LOAD, 1001
+SGN, 0
+WRITE, 1001
+
+LOAD, 1002
+SGN, 0
+WRITE, 1002</textarea>
+
+                <div class="controls">
+                    <button onclick="assemble()">Ассемблировать</button>
+                    <button class="run" onclick="run()">Выполнить</button>
+                    <button class="reset" onclick="reset()">Сбросить</button>
+                    <button onclick="loadExample()">Пример</button>
+                </div>
+
+                <div id="status" class="status">
+                    Готов к работе. Введите программу и нажмите "Ассемблировать".
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Память данных</h3>
+                <div class="controls">
+                    <input type="number" id="startAddr" value="1000" min="0" max="65535" style="width: 120px;">
+                    <input type="number" id="endAddr" value="1010" min="1" max="65535" style="width: 120px;">
+                    <button onclick="updateMemoryView()">Обновить</button>
+                </div>
+
+                <div class="memory-display">
+                    <div class="memory-row memory-header">
+                        <div>Адрес</div>
+                        <div>Значение</div>
+                        <div>Шестнадцатеричное</div>
+                    </div>
+                    <div id="memoryView"></div>
+                </div>
+
+                <h3>Регистры</h3>
+                <div>
+                    <span class="register">ACC: <span id="regACC">0</span></span>
+                    <span class="register">PC: <span id="regPC">0</span></span>
+                    <span class="register">Команд: <span id="regCount">0</span></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Справка по языку УВМ</h3>
+            <p><strong>LOAD, константа</strong> - загрузить константу в аккумулятор</p>
+            <p><strong>READ, адрес</strong> - прочитать из памяти в аккумулятор</p>
+            <p><strong>WRITE, адрес</strong> - записать аккумулятор в память</p>
+            <p><strong>SGN, смещение</strong> - ACC = sign(MEM[ACC + смещение])</p>
+            <p>Комментарии начинаются с #</p>
+        </div>
+    </div>
+
+    <script>
+        // Модель УВМ на JavaScript
+        class WebUVM {
+            constructor() {
+                this.dataMemory = new Array(65536).fill(0);
+                this.codeMemory = [];
+                this.acc = 0;
+                this.pc = 0;
+                this.instructionsExecuted = 0;
+                this.running = false;
+
+                // Инициализация тестовыми данными
+                this.initTestData();
+            }
+
+            initTestData() {
+                // Тестовый вектор для sgn()
+                const testVector = [5, -3, 0, 10, -7, 2, -1, 0, 8, -4];
+                testVector.forEach((val, i) => {
+                    this.dataMemory[1000 + i] = val;
+                });
+            }
+
+            assemble(sourceCode) {
+                try {
+                    this.codeMemory = [];
+                    const lines = sourceCode.split('\n');
+
+                    for (let i = 0; i < lines.length; i++) {
+                        const line = lines[i].trim();
+                        if (!line || line.startsWith('#')) continue;
+
+                        const parts = line.split(',');
+                        if (parts.length < 2) continue;
+
+                        const mnemonic = parts[0].trim().toUpperCase();
+                        const operandStr = parts[1].trim();
+
+                        let operand;
+                        if (operandStr.startsWith('0x')) {
+                            operand = parseInt(operandStr.substring(2), 16);
+                        } else {
+                            operand = parseInt(operandStr);
+                        }
+
+                        if (isNaN(operand)) {
+                            throw new Error(`Неверный операнд в строке ${i+1}: ${operandStr}`);
+                        }
+
+                        // Создаем команду
+                        const cmd = { mnemonic, operand };
+                        this.codeMemory.push(cmd);
+                    }
+
+                    return { success: true, message: `Ассемблировано команд: ${this.codeMemory.length}` };
+
+                } catch (error) {
+                    return { success: false, message: error.message };
+                }
+            }
+
+            executeStep() {
+                if (this.pc >= this.codeMemory.length) {
+                    this.running = false;
+                    return { done: true };
+                }
+
+                const cmd = this.codeMemory[this.pc];
+
+                try {
+                    switch (cmd.mnemonic) {
+                        case 'LOAD':
+                            this.acc = cmd.operand;
+                            break;
+
+                        case 'READ':
+                            if (cmd.operand >= 0 && cmd.operand < this.dataMemory.length) {
+                                this.acc = this.dataMemory[cmd.operand];
+                            } else {
+                                throw new Error(`Адрес вне диапазона: ${cmd.operand}`);
+                            }
+                            break;
+
+                        case 'WRITE':
+                            if (cmd.operand >= 0 && cmd.operand < this.dataMemory.length) {
+                                this.dataMemory[cmd.operand] = this.acc;
+                            } else {
+                                throw new Error(`Адрес вне диапазона: ${cmd.operand}`);
+                            }
+                            break;
+
+                        case 'SGN':
+                            const address = this.acc + cmd.operand;
+                            if (address >= 0 && address < this.dataMemory.length) {
+                                const value = this.dataMemory[address];
+                                if (value < 0) this.acc = -1;
+                                else if (value > 0) this.acc = 1;
+                                else this.acc = 0;
+                            } else {
+                                throw new Error(`Адрес вне диапазона: ${address}`);
+                            }
+                            break;
+
+                        default:
+                            throw new Error(`Неизвестная команда: ${cmd.mnemonic}`);
+                    }
+
+                    this.pc++;
+                    this.instructionsExecuted++;
+
+                    return {
+                        done: this.pc >= this.codeMemory.length,
+                        command: `${cmd.mnemonic} ${cmd.operand}`
+                    };
+
+                } catch (error) {
+                    this.running = false;
+                    return { done: true, error: error.message };
+                }
+            }
+
+            run() {
+                this.running = true;
+                this.pc = 0;
+                this.instructionsExecuted = 0;
+
+                const results = [];
+                while (this.running) {
+                    const result = this.executeStep();
+                    if (result.error) {
+                        results.push(`Ошибка: ${result.error}`);
+                        break;
+                    }
+                    if (result.done) {
+                        results.push('Выполнение завершено');
+                        break;
+                    }
+                }
+
+                return results;
+            }
+
+            reset() {
+                this.dataMemory.fill(0);
+                this.codeMemory = [];
+                this.acc = 0;
+                this.pc = 0;
+                this.instructionsExecuted = 0;
+                this.running = false;
+                this.initTestData();
+            }
+
+            getMemoryRange(start, end) {
+                const result = [];
+                for (let i = start; i <= end && i < this.dataMemory.length; i++) {
+                    result.push({
+                        address: i,
+                        value: this.dataMemory[i],
+                        hex: '0x' + (this.dataMemory[i] >>> 0).toString(16).toUpperCase()
+                    });
+                }
+                return result;
+            }
+        }
+
+        // Создание экземпляра УВМ
+        const uvm = new WebUVM();
+
+        // Функции для взаимодействия с UI
+        function assemble() {
+            const sourceCode = document.getElementById('sourceCode').value;
+            const result = uvm.assemble(sourceCode);
+
+            document.getElementById('status').innerHTML = result.message;
+            document.getElementById('status').style.backgroundColor = result.success ?
+                '#d4edda' : '#f8d7da';
+            document.getElementById('status').style.borderColor = result.success ?
+                '#c3e6cb' : '#f5c6cb';
+
+            updateRegisters();
+        }
+
+        function run() {
+            // Сначала ассемблируем
+            const sourceCode = document.getElementById('sourceCode').value;
+            const assembleResult = uvm.assemble(sourceCode);
+
+            if (!assembleResult.success) {
+                document.getElementById('status').innerHTML = `Ошибка: ${assembleResult.message}`;
+                document.getElementById('status').style.backgroundColor = '#f8d7da';
+                document.getElementById('status').style.borderColor = '#f5c6cb';
+                return;
+            }
+
+            // Выполняем
+            const results = uvm.run();
+            document.getElementById('status').innerHTML = results.join('<br>');
+            document.getElementById('status').style.backgroundColor = '#d4edda';
+            document.getElementById('status').style.borderColor = '#c3e6cb';
+
+            updateMemoryView();
+            updateRegisters();
+        }
+
+        function reset() {
+            uvm.reset();
+            document.getElementById('sourceCode').value = `# Пример программы УВМ
+# Вычисление sgn() для трех элементов
+
+LOAD, 1000
+SGN, 0
+WRITE, 1000
+
+LOAD, 1001
+SGN, 0
+WRITE, 1001
+
+LOAD, 1002
+SGN, 0
+WRITE, 1002`;
+
+            document.getElementById('status').innerHTML = 'Сброс выполнен. Готов к работе.';
+            document.getElementById('status').style.backgroundColor = '#fff3cd';
+            document.getElementById('status').style.borderColor = '#ffeaa7';
+
+            updateMemoryView();
+            updateRegisters();
+        }
+
+        function loadExample() {
+            document.getElementById('sourceCode').value = `# Тест всех команд УВМ
+LOAD, 700
+READ, 159
+WRITE, 873
+SGN, 756`;
+
+            document.getElementById('status').innerHTML = 'Загружен тестовый пример.';
+            document.getElementById('status').style.backgroundColor = '#d1ecf1';
+            document.getElementById('status').style.borderColor = '#bee5eb';
+        }
+
+        function updateMemoryView() {
+            const start = parseInt(document.getElementById('startAddr').value) || 1000;
+            const end = parseInt(document.getElementById('endAddr').value) || 1010;
+
+            const memoryData = uvm.getMemoryRange(start, end);
+            const memoryView = document.getElementById('memoryView');
+
+            let html = '';
+            memoryData.forEach(item => {
+                html += `
+                <div class="memory-row">
+                    <div>${item.address} (0x${item.address.toString(16).toUpperCase()})</div>
+                    <div>${item.value}</div>
+                    <div>${item.hex}</div>
+                </div>`;
+            });
+
+            memoryView.innerHTML = html;
+        }
+
+        function updateRegisters() {
+            document.getElementById('regACC').textContent = uvm.acc;
+            document.getElementById('regPC').textContent = uvm.pc;
+            document.getElementById('regCount').textContent = uvm.instructionsExecuted;
+        }
+
+        // Инициализация при загрузке
+        window.onload = function() {
+            updateMemoryView();
+            updateRegisters();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Программа вычисления sgn() для вектора из 10 элементов
+# Результат записывается на место исходного вектора
+LOAD, 1000
+SGN, 0
+WRITE, 1000
+LOAD, 1001
+SGN, 0
+WRITE, 1001
+LOAD, 1002
+SGN, 0
+WRITE, 1002
+LOAD, 1003
+SGN, 0
+WRITE, 1003
+LOAD, 1004
+SGN, 0
+WRITE, 1004
+LOAD, 1005
+SGN, 0
+WRITE, 1005
+LOAD, 1006
+SGN, 0
+WRITE, 1006
+LOAD, 1007
+SGN, 0
+WRITE, 1007
+LOAD, 1008
+SGN, 0
+WRITE, 1008
+LOAD, 1009
+SGN, 0
+WRITE, 1009
